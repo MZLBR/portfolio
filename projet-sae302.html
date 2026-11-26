@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAÉ 3.02 : Système V2I SAMU (WebTL) | Louis Leibrich</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo hacker-text" data-value="&lt;Louis_LEIBRICH/&gt;">&lt;Louis_LEIBRICH/&gt;</div>
+            <ul class="nav-links">
+                <li><a href="index.html#hero">Accueil</a></li>
+                <li><a href="index.html#skills">Compétences</a></li>
+                <li><a href="index.html#projects">Projets</a></li>
+                <li><a href="homelab.html">Home Lab</a></li>
+                <li><a href="index.html#referentiel">Référentiel</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger">
+                <span></span><span></span><span></span>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="detail-hero">
+            <div class="hero-bg-grid"></div>
+            <a href="index.html#projects" class="back-link">← Retour aux projets</a>
+            <div class="detail-badges">
+                <span class="sae-badge">SAÉ 3.02 · BUT 2 (S3)</span>
+                <span class="detail-context">Développer des applications communicantes · Binôme</span>
+            </div>
+            <h1 class="detail-title">WebTL : Simulateur <span class="highlight">V2I</span> de préemption de feux (SAMU 68)</h1>
+            <p class="detail-lede">
+                Conception et développement d'une application client/serveur asynchrone en Python simulant la communication
+                Vehicle-to-Infrastructure (V2I) entre une ambulance du SAMU et un carrefour intelligent, avec interface 2D
+                temps réel sous PySide6 et journalisation SQLite3.
+            </p>
+            <ul class="tech-list">
+                <li>Python 3</li>
+                <li>Sockets TCP (IPv4)</li>
+                <li>JSON / UTF-8</li>
+                <li>PySide6 (QThread &amp; Signaux/Slots)</li>
+                <li>SQLite3</li>
+                <li>VM Debian / VirtualBox</li>
+                <li>Git / GitHub</li>
+            </ul>
+            <div class="hero-buttons" style="justify-content: flex-start; margin-top: 24px;">
+                <a href="https://github.com/MZLBR/SAE_302_WebTL" target="_blank" rel="noopener noreferrer" class="btn">Voir le code sur GitHub ↗</a>
+            </div>
+        </section>
+
+        <section class="section" style="padding-top: 20px;">
+
+            <!-- 1. CONTEXTE -->
+            <div class="detail-block">
+                <h2>Contexte &amp; Objectifs</h2>
+                <div class="detail-prose">
+                    <p>
+                        Dans le cadre de la <strong>SAÉ 3.02</strong> (appuyée sur la ressource R3.09 de programmation événementielle et réseau),
+                        l'objectif était de concevoir une application communicante complète répondant à un cas concret : la
+                        <strong>préemption dynamique des feux tricolores</strong> pour les véhicules d'urgence (SAMU 68, inspiré du
+                        carrefour Semm / Fribourg à Colmar).
+                    </p>
+                    <p>
+                        Le système devait permettre à un client distant d'envoyer des ordres d'urgence vers un serveur hébergé sur
+                        machine virtuelle Linux, de basculer les feux en toute sécurité sans figer l'interface graphique, et de
+                        conserver un <strong>historique horodaté</strong> consultable à des fins d'audit.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. SCHEMA D'ARCHITECTURE -->
+            <div class="detail-block">
+                <h2>Architecture Réseau &amp; Applicative</h2>
+                <div class="network-diagram">
+                    <div class="diagram-title">// Flux d'une trame d'urgence V2I (Client → Serveur → UI &amp; BDD)</div>
+                    <div class="diagram-container">
+                        <div class="diagram-layer">
+                            <div class="diagram-node">
+                                <span class="node-icon">🚑</span>
+                                <span class="node-label">Client SAMU</span>
+                                <span class="node-sub">client_samu.py (CLI)</span>
+                            </div>
+                        </div>
+
+                        <div class="diagram-arrow">↓ Socket TCP · Port 5000 · Trame JSON UTF-8 + Token SAMU68-KEY</div>
+
+                        <div class="diagram-layer">
+                            <div class="diagram-node server">
+                                <span class="node-icon">🐧</span>
+                                <span class="node-label">Serveur V2I (VM Debian)</span>
+                                <span class="node-sub">reseau_thread.py · QThread · 0.0.0.0:5000</span>
+                            </div>
+                        </div>
+
+                        <div class="diagram-arrow">↓ Signaux / Slots Qt (thread-safe) &nbsp;&nbsp;|&nbsp;&nbsp; Requêtes préparées SQLite ↓</div>
+
+                        <div class="diagram-layer services-layer">
+                            <div class="diagram-node svc">
+                                <span class="node-icon">🚦</span>
+                                <span class="node-label">Interface 2D</span>
+                                <span class="node-sub">interface.py (PySide6)</span>
+                            </div>
+                            <div class="diagram-node svc">
+                                <span class="node-icon">🚗</span>
+                                <span class="node-label">Moteur Physique</span>
+                                <span class="node-sub">vehicule.py (POO)</span>
+                            </div>
+                            <div class="diagram-node svc">
+                                <span class="node-icon">🗄️</span>
+                                <span class="node-label">Persistance</span>
+                                <span class="node-sub">database.py / logs_systeme.db</span>
+                            </div>
+                            <div class="diagram-node svc">
+                                <span class="node-icon">📋</span>
+                                <span class="node-label">Audit CLI</span>
+                                <span class="node-sub">lire_bdd.py</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. DECOUPAGE MODULAIRE -->
+            <div class="detail-block">
+                <h2>Découpage modulaire du code</h2>
+                <div class="services-grid">
+                    <div class="service-card">
+                        <div class="service-header">
+                            <span class="service-icon">📡</span>
+                            <div>
+                                <h4>client/client_samu.py</h4>
+                                <span class="service-badge">Émetteur TCP · Stdlib</span>
+                            </div>
+                        </div>
+                        <p>Console embarquée sans dépendance externe. Saisie dynamique de l'IP cible, sérialisation JSON en UTF-8 via <code>sendall()</code>, gestion d'un <code>timeout</code> de 3 s et capture propre des erreurs réseau.</p>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-header">
+                            <span class="service-icon">🧵</span>
+                            <div>
+                                <h4>serveur/reseau_thread.py</h4>
+                                <span class="service-badge">QThread · Serveur TCP</span>
+                            </div>
+                        </div>
+                        <p>Écoute non-bloquante sur <code>0.0.0.0:5000</code>. Décode les trames JSON, vérifie le token <code>SAMU68-KEY</code>, rejette les paquets corrompus (<code>JSONDecodeError</code>) et communique avec l'UI via des Signaux Qt.</p>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-header">
+                            <span class="service-icon">🎛️</span>
+                            <div>
+                                <h4>serveur/main.py</h4>
+                                <span class="service-badge">Orchestrateur Qt</span>
+                            </div>
+                        </div>
+                        <p>Initialise <code>QApplication</code>, instancie la fenêtre 2D et le thread réseau, câble les Signaux/Slots inter-threads (<code>alerte_recue</code>, <code>fin_alerte</code>, <code>log_reseau</code>) et démarre la boucle d'événements.</p>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-header">
+                            <span class="service-icon">🚦</span>
+                            <div>
+                                <h4>serveur/interface.py &amp; vehicule.py</h4>
+                                <span class="service-badge">Simulation 2D · POO</span>
+                            </div>
+                        </div>
+                        <p>Rendu temps réel avec <code>QPainter</code> et <code>QTimer</code>, bandeau HUD d'alertes, transition sécurisée par le feu orange avant le passage au rouge, et gestion anti-collision des véhicules en POO.</p>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-header">
+                            <span class="service-icon">🗄️</span>
+                            <div>
+                                <h4>serveur/database.py &amp; lire_bdd.py</h4>
+                                <span class="service-badge">SQLite3 · Audit</span>
+                            </div>
+                        </div>
+                        <p>Création automatique de la table <code>historiques_samu</code>, insertion horodatée sécurisée par requêtes préparées (<code>VALUES (?, ?, ?)</code>) et outil CLI d'audit consultable à chaud sans verrouiller la base.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. CHOIX TECHNIQUES -->
+            <div class="detail-block">
+                <h2>Choix techniques &amp; Démarche</h2>
+                <ol class="steps">
+                    <li>
+                        <strong>Protocole TCP plutôt qu'UDP :</strong> une trame de priorité d'urgence ne peut pas se perdre silencieusement.
+                        TCP (<code>SOCK_STREAM</code>) garantit la livraison fiable et ordonnée, tandis que JSON offre un format léger et lisible.
+                    </li>
+                    <li>
+                        <strong>Multithreading thread-safe avec PySide6 :</strong> la méthode <code>socket.accept()</code> étant bloquante,
+                        le serveur tourne dans un <code>QThread</code> dédié. Toute mise à jour graphique transite exclusivement par des
+                        <strong>Signaux et Slots</strong> (file d'attente Qt) pour éviter les plantages mémoire.
+                    </li>
+                    <li>
+                        <strong>Sécurité applicative et tolérance aux pannes :</strong> authentification par jeton (<code>SAMU68-KEY</code>),
+                        accès sécurisé aux clés JSON par <code>.get()</code>, requêtes SQL paramétrées contre les injections SQL et gestion
+                        de la déconnexion serveur côté client.
+                    </li>
+                    <li>
+                        <strong>Déploiement sur VM Debian :</strong> écoute multi-interfaces sur <code>0.0.0.0:5000</code> pour s'adapter
+                        au DHCP de l'IUT (mode <em>Accès par pont</em> ou boucle locale <code>127.0.0.1</code>) et isolation des dépendances
+                        PySide6 dans un environnement virtuel <code>venv</code>.
+                    </li>
+                </ol>
+            </div>
+
+            <!-- 5. PREUVES / CAPTURES -->
+            <div class="detail-block">
+                <h2>Traces &amp; Démonstration</h2>
+                <div class="screenshots-grid">
+                    <div class="screenshot-card">
+                        <img src="images/sae302-carrefour.png" alt="Interface graphique PySide6 du carrefour Semm / Fribourg à Colmar">
+                        <div class="screenshot-caption">
+                            <span class="screenshot-label">Interface PySide6</span>
+                            <span class="screenshot-stat">Carrefour 2D &amp; logs TCP</span>
+                        </div>
+                    </div>
+
+                    <div class="screenshot-card">
+                        <img src="images/console_samu.png" alt="Console embarquée client_samu.py envoyant des trames URGENCE et FIN en TCP">
+                        <div class="screenshot-caption">
+                            <span class="screenshot-label">Client SAMU (CLI)</span>
+                            <span class="screenshot-stat">Envoi TCP sur 127.0.0.1:5000</span>
+                        </div>
+                    </div>
+
+                    <div class="screenshot-card">
+                        <img src="images/lirebdd.png" alt="Sortie console de lire_bdd.py affichant l'historique SQLite des préemptions" style="object-fit: contain; background: #010b14; padding: 10px;">
+                        <div class="screenshot-caption">
+                            <span class="screenshot-label">Audit SQLite3</span>
+                            <span class="screenshot-stat">Historique horodaté (lire_bdd.py)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. COMPETENCES BUT R&T -->
+            <div class="detail-block">
+                <h2>Compétences BUT R&amp;T mobilisées (Niveau 2 — S3)</h2>
+                <div class="comp-detail">
+                    <div class="comp-detail-item d3">
+                        <span class="ac-code">AC23.01</span>
+                        <p><strong>Mettre en place un environnement de développement :</strong> configuration d'un environnement virtuel Python (<code>venv</code>), gestion des dépendances PySide6 sous Linux et versionnement Git.</p>
+                    </div>
+                    <div class="comp-detail-item d3">
+                        <span class="ac-code">AC23.02</span>
+                        <p><strong>Développer une application à partir d'un cahier des charges donné :</strong> architecture Python modulaire en 7 fichiers documentés (docstrings, typage), interface 2D PySide6 et moteur physique anti-collision.</p>
+                    </div>
+                    <div class="comp-detail-item d3">
+                        <span class="ac-code">AC23.03</span>
+                        <p><strong>Utiliser un protocole réseau pour programmer une application client/serveur :</strong> implémentation de sockets TCP IPv4 sur le port 5000, sérialisation JSON/UTF-8, serveur asynchrone <code>QThread</code> et authentification des trames par token.</p>
+                    </div>
+                    <div class="comp-detail-item d3">
+                        <span class="ac-code">AC23.04</span>
+                        <p><strong>Permettre aux collaborateurs de travailler de manière sécurisée et collaborative :</strong> développement en binôme sur dépôt GitHub, répartition claire des modules (client, réseau, interface, BDD) et intégration continue des évolutions.</p>
+                    </div>
+                    <div class="comp-detail-item d3">
+                        <span class="ac-code">AC23.05</span>
+                        <p><strong>Accéder à un ensemble de données depuis une application :</strong> persistance locale en SQLite3 (<code>logs_systeme.db</code>), requêtes préparées anti-injection SQL et script CLI de consultation des journaux.</p>
+                    </div>
+                    <div class="comp-detail-item d1">
+                        <span class="ac-code">AC21.03</span>
+                        <p><strong>Déployer des postes clients et des solutions virtualisées adaptées à une situation donnée :</strong> déploiement du serveur sur VM Debian (VirtualBox), configuration réseau (Accès par pont / loopback) et dépannage système Linux.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. BILAN REFLEXIF -->
+            <div class="detail-block">
+                <h2>Bilan réflexif &amp; Perspectives</h2>
+                <div class="detail-prose">
+                    <p>
+                        Ce projet m'a permis de concrétiser le lien entre <strong>programmation réseau bas niveau (sockets)</strong> et
+                        <strong>programmation événementielle multithreadée</strong>. La principale difficulté technique a été de rendre
+                        la communication entre le serveur TCP et l'affichage 2D totalement fluide et <em>thread-safe</em>, tout en
+                        garantissant une transition réaliste des feux par l'orange pour éviter les collisions.
+                    </p>
+                    <p>
+                        <strong>Pistes d'amélioration pour une mise en production :</strong> encapsuler les sockets TCP dans du
+                        <strong>TLS/SSL</strong> afin de ne plus faire transiter le token <code>SAMU68-KEY</code> en clair sur le réseau,
+                        ajouter l'option <code>SO_REUSEADDR</code> pour accélérer les redémarrages serveur, et implémenter une
+                        <strong>file de priorité</strong> pour arbitrer l'arrivée simultanée de deux véhicules d'urgence.
+                    </p>
+                </div>
+            </div>
+
+            <div class="detail-footer-nav">
+                <a href="Sae2.02.html" class="btn btn-ghost">← SAÉ 2.02 : Web Radio IoT</a>
+                <a href="index.html#projects" class="btn">Tous les projets</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p class="footer-text"><span class="highlight font-mono">&lt;Louis_LEIBRICH/&gt;</span> — Portfolio BUT R&amp;T · 2026</p>
+    </footer>
+
+    <div class="lightbox" id="lightbox">
+        <span class="lightbox-close" id="lightbox-close">✕</span>
+        <img src="" alt="" id="lightbox-img">
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
